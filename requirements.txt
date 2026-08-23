@@ -4,3 +4,4 @@ werkzeug
 requests
 base58
 gunicorn
+pypdf
