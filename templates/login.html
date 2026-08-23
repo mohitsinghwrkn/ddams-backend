@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .split-layout-container {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 3rem 1rem;
+        gap: 3rem;
+    }
+
+    .hero-pill-badge {
+        background: #fee2e2;
+        color: #ef4444;
+        font-weight: 700;
+        font-size: 0.78rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        padding: 0.4rem 1.15rem;
+        border-radius: 9999px;
+        display: inline-block;
+        margin-bottom: 1.5rem;
+    }
+
+    .split-left-hero {
+        flex: 1.2;
+        max-width: 600px;
+    }
+
+    .split-left-hero h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.12;
+        letter-spacing: -0.035em;
+        margin-bottom: 1.5rem;
+    }
+
+    .split-left-hero p {
+        font-size: 1.05rem;
+        color: #64748b;
+        line-height: 1.65;
+        margin-bottom: 2rem;
+    }
+
+    .feature-specs-row {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .feature-spec-box {
+        background: #ffffff;
+        border: 1px solid #f1f5f9;
+        border-radius: 16px;
+        padding: 1rem 1.2rem;
+        flex: 1;
+        box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.03);
+    }
+    .feature-spec-box strong {
+        display: block;
+        font-weight: 800;
+        color: #0f172a;
+        font-size: 0.95rem;
+    }
+    .feature-spec-box small {
+        color: #64748b;
+        font-size: 0.78rem;
+    }
+
+    /* Right Wall Form Card */
+    .split-right-card {
+        flex: 0.95;
+        max-width: 440px;
+        width: 100%;
+        background: #ffffff;
+        border: 1px solid #f1f5f9;
+        border-radius: 28px;
+        padding: 3rem 2.5rem;
+        box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.06);
+    }
+
+    .clean-input-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 0.85rem 1.15rem;
+        font-size: 0.95rem;
+        color: #0f172a;
+        transition: all 0.2s ease;
+    }
+    .clean-input-box:focus {
+        background: #ffffff;
+        border-color: #eb473d;
+        box-shadow: 0 0 0 4px rgba(235, 71, 61, 0.12);
+        outline: none;
+    }
+
+    /* Kill Yellow Autofill Tint */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover, 
+    input:-webkit-autofill:focus {
+        -webkit-box-shadow: 0 0 0px 1000px #f8fafc inset !important;
+        -webkit-text-fill-color: #0f172a !important;
+    }
+
+    .btn-coral-launch {
+        background: #eb473d;
+        color: #ffffff;
+        border: none;
+        font-weight: 700;
+        font-size: 1rem;
+        padding: 0.85rem 1.5rem;
+        border-radius: 14px;
+        box-shadow: 0 8px 20px rgba(235, 71, 61, 0.28);
+        transition: all 0.2s ease;
+    }
+    .btn-coral-launch:hover {
+        background: #d83a31;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(235, 71, 61, 0.38);
+    }
+
+    @media (max-width: 991px) {
+        .split-layout-container {
+            flex-direction: column;
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+        .split-left-hero {
+            max-width: 100%;
+        }
+        .feature-specs-row {
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="container" style="max-width: 1140px;">
+    <div class="split-layout-container">
+        
+        <!-- Left Side: Hero Info & Feature Pills -->
+        <div class="split-left-hero">
+            <div class="hero-pill-badge">Decentralized Auth Gateway</div>
+            <h1>Decentralized Digital Asset Management System</h1>
+            <p>
+                Secure blockchain-inspired digital asset verification and management platform designed for integrity validation, asset tracking, and decentralized content identification[cite: 1, 2].
+            </p>
+
+            <div class="feature-specs-row">
+                <div class="feature-spec-box">
+                    <strong>SHA256</strong>
+                    <small>Integrity Verification[cite: 1, 2]</small>
+                </div>
+                <div class="feature-spec-box">
+                    <strong>IPFS</strong>
+                    <small>Content Addressing[cite: 1, 2]</small>
+                </div>
+                <div class="feature-spec-box">
+                    <strong>Blockchain</strong>
+                    <small>Ledger Simulation[cite: 1, 2]</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Login Card -->
+        <div class="split-right-card">
+            <div class="mb-4">
+                <h3 class="fw-bold text-dark mb-1">Welcome Back</h3>
+                <p class="text-muted" style="font-size: 0.88rem;">Access the secure DDAMS platform[cite: 1]</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{% if category == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show rounded-3 mb-3 border-0 shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="/">
+                <div class="mb-3">
+                    <label class="form-label text-muted fw-bold" style="font-size: 0.76rem; letter-spacing: 0.05em;">USERNAME</label>
+                    <input type="text" name="username" class="clean-input-box w-100" placeholder="Enter username" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted fw-bold" style="font-size: 0.76rem; letter-spacing: 0.05em;">PASSWORD</label>
+                    <input type="password" name="password" class="clean-input-box w-100" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-coral-launch w-100 mb-3">
+                    Launch Platform
+                </button>
+            </form>
+
+            <div class="text-center border-top pt-3 mt-2">
+                <span class="text-muted" style="font-size: 0.85rem;">Don't have an account?</span>
+                <a href="/signup" class="text-danger fw-bold text-decoration-none ms-1" style="font-size: 0.85rem;">
+                    Sign up with Identity e-KYC &rarr;
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

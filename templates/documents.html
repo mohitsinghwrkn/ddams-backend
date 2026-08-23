@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 1200px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="hero-badge mb-2">Ledger & Storage Registry</div>
+            <h2 class="card-title mb-0">Processed Documents</h2>
+            <p class="card-subtitle mb-0">Decentralized IPFS CIDs and Department Verification Queues</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/upload" class="btn-launch">+ Upload / Verify</a>
+            <a href="/dashboard" class="btn-secondary-custom">&larr; Dashboard</a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div id="flash-message" class="alert-custom">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Document & Holder</th>
+                    <th>Category</th>
+                    <th>IPFS CID (Content Address)</th>
+                    <th>Assigned Verifier</th>
+                    <th>Status</th>
+                    <th class="text-center text-nowrap" style="min-width: 160px;">Department Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for asset in assets %}
+                <tr>
+                    <td>
+                        <strong class="d-block text-dark">{{ asset.holder_name }}</strong>
+                        <small class="text-muted">{{ asset.filename }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border">{{ asset.doc_category }}</span>
+                    </td>
+                    <td>
+                        <button type="button" data-id="{{ asset.id }}" onclick="inspectIPFS(this.dataset.id)" class="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1 py-0 px-2" style="font-size: 0.8rem;">
+                            <span>📦</span> <code>{{ asset.ipfs_cid[:10] }}...{{ asset.ipfs_cid[-4:] }}</code>
+                        </button>
+                    </td>
+                    <td>
+                        <span class="d-block fw-semibold text-primary" style="font-size: 0.85rem;">{{ asset.assigned_verifier_id }}</span>
+                    </td>
+                    <td>
+                        {% if asset.verification_status == 'Verified' %}
+                            <span class="badge-status">Verified</span>
+                        {% elif asset.verification_status == 'Pending Verification' %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% else %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center text-nowrap">
+                        {% if asset.verification_status == 'Pending Verification' %}
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <a href="/verify-action/{{ asset.id }}/approve" class="btn btn-sm btn-success px-2 py-1 fw-bold">Approve</a>
+                                <a href="/verify-action/{{ asset.id }}/reject" class="btn btn-sm btn-outline-danger px-2 py-1 fw-bold">Reject</a>
+                            </div>
+                        {% else %}
+                            <span class="text-muted" style="font-size: 0.85rem;">Processed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">No documents uploaded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- IPFS Audit Modal -->
+<div class="modal fade" id="ipfsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold">📦 IPFS Decentralized Node Inspector</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4" id="ipfsModalBody">
+        <div class="text-center py-3">
+            <div class="spinner-border text-primary" role="status"></div>
+            <div class="mt-2 text-muted">Querying IPFS Node...</div>
+        </div>
+      </div>
+      <div class="modal-footer border-top">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function inspectIPFS(docId) {
+    const modalElement = document.getElementById('ipfsModal');
+    const modal = new bootstrap.Modal(modalElement);
+    modal.show();
+    
+    fetch('/api/ipfs/' + docId)
+      .then(res => res.json())
+      .then(data => {
+          document.getElementById('ipfsModalBody').innerHTML = `
+            <div class="mb-3">
+                <span class="text-muted d-block" style="font-size: 0.8rem; font-weight: 600;">IPFS CONTENT IDENTIFIER (CIDv0)</span>
+                <code class="d-block p-2 bg-light rounded text-break" style="font-size: 0.85rem;">${data.cid}</code>
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <div class="p-2 border rounded bg-light">
+                        <small class="text-muted d-block">File Size</small>
+                        <strong>${data.size_kb} KB</strong>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 border rounded bg-light">
+                        <small class="text-muted d-block">UnixFS Chunks</small>
+                        <strong>${data.total_blocks} Block(s) (${data.chunk_size})</strong>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 border rounded bg-light">
+                        <small class="text-muted d-block">Codec Format</small>
+                        <strong>${data.codec}</strong>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 border rounded bg-light">
+                        <small class="text-muted d-block">Pinning Node</small>
+                        <strong class="text-success">${data.pin_status}</strong>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <span class="text-muted d-block mb-1" style="font-size: 0.8rem; font-weight: 600;">GATEWAY RESOLUTION PROOF</span>
+                <a href="/ipfs/${data.cid}" target="_blank" class="btn btn-sm btn-primary w-100 mb-2 text-truncate">
+                    🌐 Open via Local Node Gateway (/ipfs/${data.cid.substring(0, 10)}...)
+                </a>
+                <a href="${data.gateway_url}" target="_blank" class="btn btn-sm btn-outline-secondary w-100">
+                    Public IPFS Network (ipfs.io)
+                </a>
+            </div>
+          `;
+      })
+      .catch(err => {
+          document.getElementById('ipfsModalBody').innerHTML = `
+            <div class="alert alert-danger mb-0">Error fetching IPFS node details.</div>
+          `;
+      });
+}
+</script>
+{% endblock %}

@@ -1,1 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDAMS - Decentralized Digital Asset Management System</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        code, pre {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .navbar-custom {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.75rem 1.5rem;
+        }
+        .nav-link {
+            font-weight: 500;
+            color: #475569;
+            transition: all 0.2s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #0d6efd;
+        }
+        .main-wrapper {
+            flex: 1;
+            padding: 2rem 1rem;
+        }
+        .footer-custom {
+            border-top: 1px solid #e2e8f0;
+            background-color: #ffffff;
+            font-size: 0.85rem;
+            color: #64748b;
+            padding: 1rem 0;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
 
+    <!-- Unified Top Navigation Bar -->
+    {% if session.get('user_id') %}
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container-fluid" style="max-width: 1200px;">
+            <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" href="/dashboard">
+                <span>🛡️</span> DDAMS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#ddamsNav" aria-controls="ddamsNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="ddamsNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-2">
+                    <!-- 1. Dashboard -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">Dashboard</a>
+                    </li>
+                    <!-- 2. Upload / Verify -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="/upload">Upload / Verify</a>
+                    </li>
+                    <!-- 3. Registry & IPFS -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="/documents">Registry & IPFS</a>
+                    </li>
+                    <!-- 4. Blockchain Explorer -->
+                    <li class="nav-item">
+                        <a class="nav-link text-primary fw-semibold" href="/blockchain">⛓️ Blockchain Explorer</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        👤 {{ session.get('username') }} ({{ session.get('role', 'User') }})
+                    </span>
+                    <a href="/logout" class="btn btn-sm btn-outline-danger px-3 py-1">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main class="main-wrapper">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-custom text-center">
+        <div class="container">
+            <span>Decentralized Digital Asset Management System &bull; Cryptographic Merkle Ledger & IPFS Cluster</span>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

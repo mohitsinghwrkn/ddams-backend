@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .hero-auth-wrapper {
+        min-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 2rem 1rem;
+    }
+
+    .hero-pill {
+        background: #fee2e2;
+        color: #ef4444;
+        font-weight: 700;
+        font-size: 0.8rem;
+        letter-spacing: 0.02em;
+        padding: 0.4rem 1.25rem;
+        border-radius: 9999px;
+        display: inline-block;
+        margin-bottom: 1.25rem;
+    }
+
+    .hero-main-title {
+        font-size: 2.8rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        margin-bottom: 1rem;
+    }
+
+    .hero-sub-text {
+        font-size: 1.05rem;
+        color: #64748b;
+        max-width: 620px;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+
+    .hero-signup-card {
+        background: #ffffff;
+        border: 1px solid #f1f5f9;
+        border-radius: 28px;
+        padding: 2.75rem;
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05);
+        max-width: 580px;
+        width: 100%;
+        text-align: left;
+    }
+
+    .input-clean {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 0.85rem 1.15rem;
+        font-size: 0.95rem;
+        color: #0f172a;
+        transition: all 0.2s ease;
+    }
+    .input-clean:focus {
+        background: #ffffff;
+        border-color: #eb473d;
+        box-shadow: 0 0 0 4px rgba(235, 71, 61, 0.12);
+        outline: none;
+    }
+
+    .btn-hero-launch {
+        background: #eb473d;
+        color: #ffffff;
+        border: none;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 0.85rem 1.5rem;
+        border-radius: 14px;
+        box-shadow: 0 8px 20px rgba(235, 71, 61, 0.3);
+        transition: all 0.2s ease;
+    }
+    .btn-hero-launch:hover {
+        background: #d83a31;
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+    .kyc-terminal-clean {
+        background: #0f172a;
+        color: #38bdf8;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.82rem;
+        border-radius: 16px;
+        padding: 1.25rem;
+        min-height: 180px;
+    }
+    .terminal-line {
+        margin-bottom: 0.35rem;
+        opacity: 0;
+        animation: fadeInLine 0.35s forwards;
+    }
+    @keyframes fadeInLine {
+        to { opacity: 1; }
+    }
+
+    .verified-kyc-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #10b981;
+        border-radius: 16px;
+        padding: 1.25rem;
+    }
+</style>
+
+<div class="hero-auth-wrapper">
+    <div class="hero-pill">Decentralized e-KYC Portal</div>
+    <h1 class="hero-main-title">Identity Onboarding</h1>
+    <p class="hero-sub-text">
+        Secure identity verification engine with automated cryptographic credential provisioning[cite: 1, 2].
+    </p>
+
+    <div class="hero-signup-card mb-5">
+        
+        <!-- STEP 1: Identification Input -->
+        <div id="step-aadhaar">
+            <label class="form-label text-muted fw-bold" style="font-size: 0.76rem; letter-spacing: 0.05em;">12-DIGIT IDENTITY NUMBER</label>
+            <div class="d-flex gap-2 mb-3">
+                <input type="text" id="aadhaar-input" class="input-clean form-control font-monospace" placeholder="e.g. 5489 1204 8921" maxlength="14">
+                <button class="btn-hero-launch flex-shrink-0" id="btn-verify-aadhaar" type="button">
+                    Verify &rarr;
+                </button>
+            </div>
+            <small class="text-muted d-block">Simulates an encrypted identity handshake with the verification authority.</small>
+        </div>
+
+        <!-- STEP 2: Live Verification Animation Terminal -->
+        <div id="step-animation" class="d-none my-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted fw-semibold" style="font-size: 0.78rem;">ENCRYPTED IDENTITY HANDSHAKE</span>
+                <div class="spinner-border spinner-border-sm text-danger" role="status"></div>
+            </div>
+            <div class="kyc-terminal-clean" id="terminal-screen"></div>
+        </div>
+
+        <!-- STEP 3: Verified Demographic Card & Password Provisioning -->
+        <div id="step-credentials" class="d-none">
+            <div class="verified-kyc-box mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-success-subtle text-success border border-success px-2 py-1" style="font-size: 0.72rem;">
+                        ✓ Identity Confirmed
+                    </span>
+                    <span class="font-monospace text-muted" id="display-aadhaar" style="font-size: 0.85rem;"></span>
+                </div>
+                <h5 class="fw-bold text-dark mb-2" id="display-name"></h5>
+                <div class="row g-2 text-muted" style="font-size: 0.82rem;">
+                    <div class="col-6">DOB: <span class="text-dark fw-semibold" id="display-dob"></span></div>
+                    <div class="col-6">Gender: <span class="text-dark fw-semibold" id="display-gender"></span></div>
+                    <div class="col-12">Address: <span class="text-dark fw-semibold" id="display-address"></span></div>
+                </div>
+            </div>
+
+            <form method="POST" action="/signup">
+                <input type="hidden" name="aadhaar_number" id="form-aadhaar">
+                <input type="hidden" name="full_name" id="form-name">
+                <input type="hidden" name="dob" id="form-dob">
+                <input type="hidden" name="gender" id="form-gender">
+                <input type="hidden" name="address" id="form-address">
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted fw-bold" style="font-size: 0.76rem;">ASSIGNED ROLE</label>
+                        <select name="role" class="input-clean w-100" style="font-size: 0.88rem;">
+                            <option value="Asset Owner">Asset Owner (Citizen)</option>
+                            <option value="Issuer">Issuer Authority</option>
+                            <option value="Verifier">Verification Department</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted fw-bold" style="font-size: 0.76rem;">CHOOSE USERNAME</label>
+                        <input type="text" name="username" class="input-clean w-100" placeholder="e.g. rohan.gupta" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted fw-bold" style="font-size: 0.76rem;">CREATE PASSWORD</label>
+                        <input type="password" name="password" class="input-clean w-100" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-hero-launch w-100 mb-3">
+                    Complete Account Registration
+                </button>
+            </form>
+        </div>
+
+        <div class="text-center border-top pt-3 mt-3">
+            <span class="text-muted" style="font-size: 0.88rem;">Already registered?</span>
+            <a href="/" class="text-danger fw-bold text-decoration-none ms-1" style="font-size: 0.88rem;">
+                Back to Login
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const aadhaarInput = document.getElementById('aadhaar-input');
+    const verifyBtn = document.getElementById('btn-verify-aadhaar');
+    const stepAadhaar = document.getElementById('step-aadhaar');
+    const stepAnimation = document.getElementById('step-animation');
+    const stepCredentials = document.getElementById('step-credentials');
+    const terminalScreen = document.getElementById('terminal-screen');
+
+    aadhaarInput.addEventListener('input', function (e) {
+        let val = e.target.value.replace(/\D/g, '').substring(0, 12);
+        let sections = val.match(/.{1,4}/g);
+        e.target.value = sections ? sections.join(' ') : '';
+    });
+
+    verifyBtn.addEventListener('click', async function () {
+        const rawAadhaar = aadhaarInput.value.replace(/\s+/g, '');
+        if (rawAadhaar.length !== 12) {
+            alert("Please enter a valid 12-digit number.");
+            return;
+        }
+
+        verifyBtn.disabled = true;
+        stepAadhaar.classList.add('d-none');
+        stepAnimation.classList.remove('d-none');
+
+        const logLines = [
+            "⚡ Initializing TLS 1.3 session to verification identity gateway...",
+            "🔒 Encrypting identity block with Authority Public Key (RSA-2048 / SHA-256)...",
+            "📡 Dispatching OTP authentication request to registered mobile...",
+            "📱 OTP Auto-Capture: Received authorization token [***941]",
+            "🔑 Validating demographic hash against secure vault...",
+            "✅ 200 OK: e-KYC verification token successfully issued."
+        ];
+
+        terminalScreen.innerHTML = "";
+        
+        for (let i = 0; i < logLines.length; i++) {
+            await new Promise(resolve => setTimeout(resolve, 500));
+            const p = document.createElement('div');
+            p.className = "terminal-line";
+            p.textContent = logLines[i];
+            terminalScreen.appendChild(p);
+            terminalScreen.scrollTop = terminalScreen.scrollHeight;
+        }
+
+        try {
+            const res = await fetch('/api/simulate-aadhaar-kyc', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ aadhaar: rawAadhaar })
+            });
+            const data = await res.json();
+
+            if (!data.success) {
+                alert(data.message);
+                stepAnimation.classList.add('d-none');
+                stepAadhaar.classList.remove('d-none');
+                verifyBtn.disabled = false;
+                return;
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 350));
+            stepAnimation.classList.add('d-none');
+            stepCredentials.classList.remove('d-none');
+
+            document.getElementById('display-aadhaar').textContent = data.aadhaar_masked;
+            document.getElementById('display-name').textContent = data.full_name;
+            document.getElementById('display-dob').textContent = data.dob;
+            document.getElementById('display-gender').textContent = data.gender;
+            document.getElementById('display-address').textContent = data.address;
+
+            document.getElementById('form-aadhaar').value = data.raw_aadhaar;
+            document.getElementById('form-name').value = data.full_name;
+            document.getElementById('form-dob').value = data.dob;
+            document.getElementById('form-gender').value = data.gender;
+            document.getElementById('form-address').value = data.address;
+
+        } catch (err) {
+            alert("Error communicating with verification service.");
+            stepAnimation.classList.add('d-none');
+            stepAadhaar.classList.remove('d-none');
+            verifyBtn.disabled = false;
+        }
+    });
+</script>
+{% endblock %}

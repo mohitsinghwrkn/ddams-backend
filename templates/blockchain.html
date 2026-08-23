@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .hero-badge-clean {
+        background: #fee2e2;
+        color: #ef4444;
+        font-weight: 700;
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 0.35rem 0.85rem;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .badge-valid-clean {
+        background: #ecfdf5;
+        color: #059669;
+        border: 1px solid #a7f3d0;
+        font-weight: 600;
+        font-size: 0.88rem;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .badge-invalid-siren {
+        background: #ef4444;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.88rem;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        animation: sirenPulse 1.2s infinite ease-in-out;
+    }
+
+    @keyframes sirenPulse {
+        0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+        50% { transform: scale(1.03); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+        100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .clean-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.55rem 0.8rem;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.82rem;
+        color: #334155;
+        word-break: break-all;
+    }
+
+    .clean-box-quantum {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #6366f1;
+        border-radius: 8px;
+        padding: 0.55rem 0.8rem;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8rem;
+        color: #4f46e5;
+        word-break: break-all;
+    }
+
+    .btn-tamper-action {
+        background: #ffffff;
+        color: #ef4444;
+        border: 1px solid #fca5a5;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 0.45rem 1rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+    .btn-tamper-action:hover {
+        background: #fef2f2;
+        color: #dc2626;
+        border-color: #f87171;
+    }
+
+    .btn-restore-action {
+        background: transparent;
+        color: #059669;
+        border: 1px solid #a7f3d0;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 0.45rem 1.1rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+    .btn-restore-action:hover {
+        background: #ecfdf5;
+        color: #047857;
+        border-color: #6ee7b7;
+    }
+
+    .clean-chain-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        min-width: 260px;
+    }
+</style>
+
+<div class="dashboard-container" style="max-width: 1200px;">
+    <!-- Top Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <div class="hero-badge-clean mb-2">
+                <span>🛡️</span> Post-Quantum Cryptographic Ledger
+            </div>
+            <h2 class="card-title mb-0 fw-bold" style="color: #0f172a;">Blockchain Ledger Explorer</h2>
+            <p class="card-subtitle mb-0 text-muted" style="font-size: 0.9rem;">NIST FIPS 202 (SHA3-512) & NIST FIPS 205 (SLH-DSA) Hash-Chained Blocks</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            {% if chain_valid %}
+                <div class="badge-valid-clean">
+                    <span>✓</span> Cryptographic Chain Valid
+                </div>
+            {% else %}
+                <div class="badge-invalid-siren">
+                    <span>🚨</span> Tamper Detected at Block #{{ tampered_block_index }}
+                </div>
+            {% endif %}
+            <a href="/dashboard" class="btn btn-outline-secondary px-3 py-2 fw-semibold" style="border-radius: 8px; font-size: 0.88rem;">&larr; Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Security Demonstrator Toolbar -->
+    <div class="p-3 bg-white border rounded-4 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3 shadow-sm">
+        <div class="d-flex align-items-center gap-2">
+            <span class="fs-5">🛠️</span>
+            <div>
+                <strong class="d-block" style="font-size: 0.88rem; color: #0f172a;">Cryptographic Audit Demonstrator</strong>
+                <small class="text-muted">Simulate malicious database modifications or restore consensus</small>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <form action="/simulate-chain-tamper" method="POST" class="m-0">
+                <button type="submit" class="btn-tamper-action">
+                    ⚡ Simulate Database Tamper
+                </button>
+            </form>
+            <form action="/repair-chain" method="POST" class="m-0">
+                <button type="submit" class="btn-restore-action">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg> Restore Consensus & Re-Mine
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{% if category == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show rounded-3 mb-4" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Mini Linked Chain Map -->
+    <div class="p-3 bg-white border rounded-4 mb-4 overflow-auto shadow-sm">
+        <span class="text-muted d-block mb-2" style="font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em;">LINKED BLOCK SEQUENCE</span>
+        <div class="d-flex align-items-center gap-3 py-1">
+            {% for block in blocks %}
+                <div class="clean-chain-card flex-shrink-0 {% if block.block_index == 0 %}bg-light{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="text-dark" style="font-size: 0.9rem;">Block #{{ block.block_index }}</strong>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.68rem;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg> PQC Safe</span>
+                    </div>
+                    <small class="text-muted d-block" style="font-size: 0.78rem;">Nonce: <code class="text-dark">{{ block.nonce }}</code></small>
+                    <small class="text-muted d-block text-truncate" style="font-size: 0.78rem;">Hash: <code class="text-success">{{ block.current_hash[:16] }}...</code></small>
+                </div>
+                {% if not loop.last %}
+                    <div class="text-muted fs-5 fw-bold flex-shrink-0">&rarr;</div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Detailed Ledger Cards -->
+    <div class="d-flex flex-column gap-3">
+        {% for block in blocks|reverse %}
+        <div class="card border rounded-4 shadow-sm p-4 bg-white">
+            <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3 flex-wrap gap-2">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <h5 class="fw-bold text-dark mb-0">Block #{{ block.block_index }}</h5>
+                        {% if block.block_index == 0 %}
+                            <span class="badge bg-secondary-subtle text-secondary border px-2 py-1" style="font-size: 0.72rem;">Genesis Anchor</span>
+                        {% else %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="font-size: 0.72rem;">Verified Master Asset</span>
+                        {% endif %}
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1" style="font-size: 0.72rem;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg> NIST FIPS 202 (SHA3-512)</span>
+                    </div>
+                    <small class="text-muted" style="font-size: 0.8rem;">Timestamp: {{ block.created_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}</small>
+                </div>
+                <div class="text-end">
+                    <small class="text-muted d-block" style="font-size: 0.72rem; font-weight: 600;">PROOF OF WORK NONCE</small>
+                    <span class="badge bg-light text-dark border fs-6 px-3 py-1 font-monospace">{{ block.nonce }}</span>
+                </div>
+            </div>
+
+            <!-- Hash Data Grid -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <span class="text-muted d-block mb-1" style="font-size: 0.72rem; font-weight: 600;">PREVIOUS BLOCK HASH (H<sub>n-1</sub>)</span>
+                    <div class="clean-box text-truncate">{{ block.previous_hash }}</div>
+                </div>
+                <div class="col-md-6">
+                    <span class="text-muted d-block mb-1" style="font-size: 0.72rem; font-weight: 600;">CURRENT BLOCK HASH (Classical SHA-256)</span>
+                    <div class="clean-box text-success fw-bold text-truncate">{{ block.current_hash }}</div>
+                </div>
+                <div class="col-12">
+                    <span class="text-muted d-block mb-1" style="font-size: 0.72rem; font-weight: 600;">POST-QUANTUM DIGEST (NIST FIPS 202 SHA3-512 / 512-Bit)</span>
+                    <div class="clean-box-quantum">
+                        {{ block.quantum_hash or '0'*128 }}
+                    </div>
+                </div>
+                {% if block.pqc_signature %}
+                <div class="col-12">
+                    <span class="text-muted d-block mb-1" style="font-size: 0.72rem; font-weight: 600;">STATELESS HASH-BASED SIGNATURE (NIST FIPS 205 SLH-DSA)</span>
+                    <div class="clean-box" style="color: #6366f1;">
+                        {{ block.pqc_signature }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Merkle Receipt -->
+            <div>
+                <span class="text-muted d-block mb-1" style="font-size: 0.72rem; font-weight: 600;">TRANSACTION MERKLE PAYLOAD</span>
+                <pre class="bg-light p-3 rounded-3 border mb-0 text-break" style="font-size: 0.82rem; max-height: 200px; overflow-y: auto; color: #1e293b;"><code>{{ block.block_data | tojson(indent=2) }}</code></pre>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

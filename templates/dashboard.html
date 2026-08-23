@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="hero-badge mb-2">Authenticated Session</div>
+            <h2 class="card-title mb-0">Platform Overview</h2>
+            <p class="card-subtitle mb-0">Logged in as <strong>{{ username }}</strong> ({{ role }})</p>
+        </div>
+        <a href="/logout" class="btn-secondary-custom">Logout</a>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="p-3 bg-white border rounded-4">
+                <span class="text-muted d-block mb-1" style="font-size: 0.85rem; font-weight: 600;">TOTAL DIGITAL ASSETS</span>
+                <span class="fs-3 fw-bold">{{ total_assets }}</span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="p-3 bg-white border rounded-4">
+                <span class="text-muted d-block mb-1" style="font-size: 0.85rem; font-weight: 600;">LEDGER STATUS</span>
+                <span class="badge-status">Active & Synchronized</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Rows -->
+    <div class="d-flex flex-column gap-3">
+        <!-- Top Upload Button Card -->
+        <div class="action-card">
+            <div>
+                <h5 class="fw-bold mb-1">Upload New Asset</h5>
+                <p class="text-muted mb-0" style="font-size: 0.9rem;">Generate SHA-256 hash and link to decentralized storage.</p>
+            </div>
+            <a href="/upload" class="btn-launch">Upload Document &rarr;</a>
+        </div>
+
+        <!-- Below View Uploaded Docs Card -->
+        <div class="action-card">
+            <div>
+                <h5 class="fw-bold mb-1">View Uploaded Documents</h5>
+                <p class="text-muted mb-0" style="font-size: 0.9rem;">Browse registered documents, hashes, and IPFS CIDs.</p>
+            </div>
+            <a href="/documents" class="btn-secondary-custom">View All Records</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

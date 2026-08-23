@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 720px;">
+    <div class="text-center mb-4">
+        <div class="hero-badge mb-2">Integrity Audit Report</div>
+        <h2 class="card-title">Document Status & Verification</h2>
+        <p class="card-subtitle mb-0">Cross-referencing cryptographic hash and category registry</p>
+    </div>
+
+    <div class="p-4 bg-white border rounded-4 mb-4">
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <span class="text-muted d-block" style="font-size: 0.8rem; font-weight: 600;">CHECKED FILE</span>
+                <strong>{{ filename }}</strong>
+            </div>
+            <div class="col-sm-6">
+                <span class="text-muted d-block" style="font-size: 0.8rem; font-weight: 600;">DETECTED CATEGORY</span>
+                <span class="badge bg-light text-dark border">{{ metadata.doc_category }}</span>
+            </div>
+            <div class="col-sm-6">
+                <span class="text-muted d-block" style="font-size: 0.8rem; font-weight: 600;">SUBMITTED HOLDER NAME</span>
+                <span>{{ metadata.holder_name }}</span>
+            </div>
+            <div class="col-sm-6">
+                <span class="text-muted d-block" style="font-size: 0.8rem; font-weight: 600;">ASSIGNED VERIFIER NODE</span>
+                <span class="text-primary fw-semibold">{{ metadata.assigned_verifier_id }}</span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <span class="text-muted d-block" style="font-size: 0.8rem; font-weight: 600;">COMPUTED SHA-256 HASH</span>
+            <code style="font-size: 0.82rem; word-break: break-all;">{{ file_hash }}</code>
+        </div>
+
+        <hr>
+
+        <div>
+            <span class="text-muted d-block mb-2" style="font-size: 0.85rem; font-weight: 600;">DATABASE AUDIT RESULT</span>
+            
+            {% if is_tampered %}
+                <!-- Tampered Case -->
+                <div class="p-3 bg-danger bg-opacity-10 border border-danger rounded-3 text-danger mb-3">
+                    <h5 class="fw-bold mb-1">🚨 Tampered / Fraudulent Document Detected</h5>
+                    <p class="mb-3" style="font-size: 0.9rem;">
+                        This document claims a registered identity in the <strong>{{ metadata.doc_category }}</strong> ledger, but specific field values have been illegally altered.
+                    </p>
+
+                    <div class="table-responsive bg-white rounded-3 border p-2">
+                        <table class="table table-sm table-borderless mb-0 align-middle">
+                            <thead class="border-bottom">
+                                <tr class="text-muted" style="font-size: 0.78rem;">
+                                    <th>TAMPERED FIELD</th>
+                                    <th>DETECTED FAKE VALUE</th>
+                                    <th>AUDIT VERDICT</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in tampered_fields %}
+                                <tr>
+                                    <td class="fw-bold text-dark" style="font-size: 0.88rem;">{{ item.field }}</td>
+                                    <td><code class="text-danger fw-bold fs-6">{{ item.detected_fake_value }}</code></td>
+                                    <td><span class="badge bg-danger">Mismatch / Altered</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            {% elif verified_match %}
+                <!-- Verified Authentic Duplicate -->
+                <div class="p-3 bg-success bg-opacity-10 border border-success rounded-3 text-success">
+                    <h5 class="fw-bold mb-1">Status OK: 100% Authentic & Verified</h5>
+                    <p class="mb-0" style="font-size: 0.9rem;">
+                        All extracted metadata fields and the cryptographic hash perfectly match the verified master record in the DDAMS ledger.
+                    </p>
+                    <div class="mt-2 text-muted" style="font-size: 0.8rem;">IPFS CID: <code>{{ verified_match.ipfs_cid }}</code></div>
+                </div>
+
+            {% else %}
+                <!-- Unregistered Case -->
+                <div class="p-3 bg-light border rounded-3 text-secondary">
+                    <h6 class="fw-bold mb-1">Status: Unverified / Pending First Registration</h6>
+                    <p class="mb-0" style="font-size: 0.88rem;">
+                        No master verified record exists under this Unique ID. You may submit this file to the verification department queue.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="d-flex gap-3">
+        <a href="/upload" class="btn-launch flex-grow-1">Check Another File</a>
+        <a href="/documents" class="btn-secondary-custom">View All Records</a>
+    </div>
+</div>
+{% endblock %}

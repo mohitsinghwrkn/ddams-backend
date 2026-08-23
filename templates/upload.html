@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-container" style="max-width: 650px;">
+    <div class="mb-4 text-center">
+        <div class="hero-badge mb-2">Digital Asset Gateway</div>
+        <h2 class="card-title">Upload Document</h2>
+        <p class="card-subtitle mb-0">Select your PDF or Image to verify integrity or check platform status.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div id="flash-message" class="alert-custom">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="/upload" enctype="multipart/form-data">
+        <div class="mb-4">
+            <label class="form-label">Select File (PDF, PNG, JPG, JPEG)</label>
+            <input type="file" name="asset" class="form-control-custom" accept=".pdf, .png, .jpg, .jpeg" required>
+        </div>
+
+        <div class="d-flex flex-column gap-3">
+            <!-- Option 1: Send for verification -->
+            <button type="submit" name="action" value="submit_verification" class="btn-launch w-100">
+                🚀 Send to Verification Department
+            </button>
+            <p class="text-muted text-center mb-0" style="font-size: 0.82rem;">
+                Submits document to DDAMS database for department cross-check and ledger certification.
+            </p>
+
+            <div class="d-flex align-items-center my-1">
+                <hr class="flex-grow-1">
+                <span class="px-2 text-muted" style="font-size: 0.8rem; font-weight: 700;">OR</span>
+                <hr class="flex-grow-1">
+            </div>
+
+            <!-- Option 2: Check status -->
+            <button type="submit" name="action" value="check_status" class="btn-secondary-custom w-100" style="border-color: #cbd5e1;">
+                🔍 Check Status in DDAMS Database
+            </button>
+            <p class="text-muted text-center mb-0" style="font-size: 0.82rem;">
+                Calculates cryptographic hash instantly to check if document already exists and is verified.
+            </p>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/dashboard" class="text-decoration-none text-muted" style="font-size: 0.9rem; font-weight: 600;">&larr; Back to Dashboard</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
